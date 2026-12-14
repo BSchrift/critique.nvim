@@ -6,6 +6,13 @@ lazy.nvim, `version = '*'` follows them.
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-12-14
+
+### Fixed
+
+- Opening a PR no longer fails, often, with "did not send all necessary objects" once critique's copy of
+  the repo has a branch or a stash: GitHub left out files it took that commit to have.
+
 ## [0.12.0] - 2026-11-03
 
 ### Added
@@ -304,6 +311,7 @@ First release.
 - Live reviews: the agent picks up each comment as you save it.
 - `:help critique`, `:Critique help`, and `critique -h`.
 
+[0.12.1]: https://github.com/BSchrift/critique.nvim/compare/v0.12.0...v0.12.1
 [0.12.0]: https://github.com/BSchrift/critique.nvim/compare/v0.11.1...v0.12.0
 [0.11.1]: https://github.com/BSchrift/critique.nvim/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/BSchrift/critique.nvim/compare/v0.10.0...v0.11.0
