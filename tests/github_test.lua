@@ -223,6 +223,23 @@ H.test('reopening after new commits downloads just the new head', function()
   H.eq(vim.fn.readfile(cache8 .. '/pr-8/a.txt'), { 'one', 'TWO again', 'three' })
   H.eq(H.git(cache8 .. '/repo.git', 'rev-list', '--count', H.git(origin8, 'rev-parse', 'pr')), '1', 'still no history')
 end)
+H.test("a branch in critique's copy doesn't make the download leave out files", function()
+  local origin10, url = pr_repo('u', 10), 'https://github.example/o/u/pull/10'
+  H.git(H.tmp, 'config', '--global', 'url.file://' .. origin10 .. '.insteadOf', 'https://github.example/o/u.git')
+  open(nil, url)
+  -- A branch (you or a tool made it) at a commit whose files critique never downloaded. Told about it, a server
+  -- with bitmaps, as GitHub has, leaves out the files that commit has.
+  local dir, old = vim.fn.stdpath('cache') .. '/critique/github.example/o/u', H.git(origin10, 'rev-parse', 'main~1')
+  H.git(dir .. '/repo.git', 'fetch', '-q', '--depth=1', 'origin', old)
+  H.git(dir .. '/repo.git', 'update-ref', 'refs/heads/mine', old)
+  H.write(origin10, 'history.txt', { '2' }) -- as in that commit
+  H.git(origin10, 'commit', '-qam', 'history 2 again')
+  H.git(origin10, 'update-ref', 'refs/pull/10/head', 'pr')
+  H.git(origin10, 'repack', '-qadb')
+  local msgs = open(nil, url)
+  H.has(msgs[#msgs], '#10 Change two · 2 files changed')
+  H.eq(vim.fn.readfile(dir .. '/pr-10/history.txt'), { '2' })
+end)
 H.test(':Critique since downloads the commit of your last review the same way', function()
   reviewed = H.git(origin8, 'rev-parse', 'pr~1')
   local ok, err = pcall(function()
